@@ -3,6 +3,21 @@
 A Chrome extension for YouTube: describe a moment ("when he drops his phone") and jump to it. It reads
 the video's transcript and its seek-bar thumbnails, and asks Claude where the moment is.
 
+## Features
+
+- **Matches by meaning.** The transcript is the main evidence; thumbnails confirm it or catch silent moments.
+- **Fast.** Speech results come first. Thumbnails are read in parallel, most replayed parts first, and
+  results update as more of the video is read (10% to 100%).
+- **Ranked results.** Best five first, each with a time and a short description. Show more or less.
+- **Learns from you.** Star favorites (they rank first next time), 👍/👎 to rate, and "None are right?"
+  to add the right time yourself. Ratings can be undone, and a result marked wrong is demoted, not banned.
+- **Remembers searches,** including the same moment asked in different words. Shift+Enter searches again.
+- **Stays out of the way.** A floating panel you can drag, collapse or close (the toolbar icon reopens it),
+  isolated from YouTube's styles and keyboard shortcuts.
+
+**Limits:** thumbnails are small and a few seconds apart, so quick visual moments can be missed. Reading a
+video uses API credits. It relies on parts of YouTube's page that can change without notice.
+
 ## Use it
 
 1. Run `npm install` and `npm run build`, or use a ready-built `dist/` folder.
