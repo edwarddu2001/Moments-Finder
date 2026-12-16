@@ -1,0 +1,21 @@
+{
+  "name": "moment-finder",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds the moment you describe in a YouTube video, using its transcript and thumbnails.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/unit",
+    "test:unit": "node scripts/test-unit.mjs",
+    "test:e2e": "node tests/e2e/panel.e2e.mjs && node tests/e2e/extension.e2e.mjs",
+    "test": "npm run typecheck && npm run build && npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  }
+}

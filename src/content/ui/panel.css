@@ -1,0 +1,321 @@
+/* Lives inside the panel's shadow root: YouTube's styles can't reach in, and these can't leak out. */
+
+:host {
+  all: initial;
+}
+
+.panel {
+  --fg: #f5f7fa;
+  --muted: #a8b0bd;
+  --faint: #6b7482;
+  --accent: #7cc4ff;
+  --accent-ink: #0b1b2b;
+  --favorite: #ffd166;
+  --error: #ff8a80;
+  --field: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.08);
+  --icon: 30px;
+
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 12px;
+  font: 13px/1.4 Roboto, system-ui, sans-serif;
+  color: var(--fg);
+  background: rgba(24, 27, 33, 0.78);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* Base controls, at zero specificity so every component rule below wins. */
+:where(.panel button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  border-radius: 999px;
+}
+:where(.panel button):focus-visible {
+  outline: 2px solid var(--accent);
+}
+:where(.results button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  text-align: left;
+}
+:where(.results button):hover {
+  background: var(--hover);
+}
+
+/* Header: drag handle, status, collapse, close. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  color: var(--muted);
+}
+.bar-actions {
+  display: flex;
+  gap: 2px;
+}
+.bar-actions button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+}
+.bar-actions button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--fg);
+}
+
+.query {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  outline: 0;
+}
+.query:focus {
+  border-color: var(--accent);
+}
+
+.results {
+  max-height: 40vh;
+  overflow: auto;
+}
+.results:not(:empty) {
+  margin-top: 8px;
+}
+.panel.is-collapsed .query,
+.panel.is-collapsed .results {
+  display: none;
+}
+
+.note {
+  padding: 0 8px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* A result: star | pill (rank, time, description) | thumbs. Round targets sit at the top of the row. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 1px 0;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+}
+.star {
+  color: var(--faint);
+}
+.star:hover,
+.star[aria-pressed="true"] {
+  color: var(--favorite);
+}
+.vote.up[aria-pressed="true"] {
+  background: rgba(124, 196, 255, 0.3);
+}
+.vote.down[aria-pressed="true"] {
+  background: rgba(255, 138, 128, 0.3);
+}
+.jump {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: auto;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 16px;
+}
+.rank {
+  flex: none;
+  min-width: 1.2em;
+  color: var(--muted);
+}
+.rank:empty {
+  display: none;
+}
+.time {
+  color: var(--accent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.desc {
+  min-width: 0;
+  overflow-wrap: anywhere; /* long descriptions wrap, never cut off */
+}
+/* Marked wrong: dimmed, but the thumb stays lit so it can be undone. */
+.row.is-wrong .jump,
+.row.is-wrong .star {
+  opacity: 0.5;
+}
+
+/* Footer: paging, "None are right?", and the box for adding the right time. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.foot > button {
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.foot > button:hover {
+  color: var(--fg);
+}
+.none-right {
+  margin-left: auto;
+}
+.add-time {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0;
+}
+.add-time input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: 0;
+}
+.add-time input:focus {
+  border-color: var(--accent);
+}
+.add-time button {
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.add-time button:hover {
+  color: var(--fg);
+}
+.add-time .submit,
+.add-time .submit:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 500;
+}
+.error {
+  flex: 1 0 100%;
+  color: var(--error);
+  font-size: 12px;
+}
+.error:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: enter 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .panel button,
+  .query {
+    transition: transform 0.15s, background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
+  }
+  .panel button:active {
+    transform: scale(0.93);
+  }
+  .query:focus {
+    box-shadow: 0 0 0 4px rgba(124, 196, 255, 0.18);
+  }
+  .row {
+    animation: rise 0.35s ease-out both;
+  }
+  .panel.is-busy .query {
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0.06) 30%, rgba(124, 196, 255, 0.25) 50%, rgba(255, 255, 255, 0.06) 70%) 0 / 250% 100%;
+    animation: shine 1.4s linear infinite;
+  }
+  .panel .query.is-sent {
+    animation: sent 0.45s ease-out;
+  }
+  .star.is-popping {
+    animation: pop 0.45s ease-out;
+  }
+  .panel.is-ready {
+    animation: ready 1.2s ease-out;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sent {
+  40% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 7px rgba(124, 196, 255, 0.25);
+  }
+}
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -66% 0;
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.5);
+  }
+}
+@keyframes ready {
+  0% {
+    box-shadow: 0 0 0 0 rgba(110, 231, 168, 0.8), 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(110, 231, 168, 0), 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+}

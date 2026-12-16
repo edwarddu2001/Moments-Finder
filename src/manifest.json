@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Moment Finder",
+  "version": "0.3.0",
+  "description": "Describe a moment in a YouTube video and jump straight to it.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["https://api.anthropic.com/*", "https://i.ytimg.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_page": "options.html",
+  "action": { "default_title": "Open Moment Finder" },
+  "content_scripts": [
+    { "matches": ["https://www.youtube.com/*"], "js": ["bridge.js"], "world": "MAIN" },
+    { "matches": ["https://www.youtube.com/*"], "js": ["content.js"] }
+  ]
+}

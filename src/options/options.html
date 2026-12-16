@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Moment Finder settings</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 560px; }
+    label { display: block; margin-bottom: 6px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; }
+    .actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <form id="settings">
+    <label for="key">Anthropic API key (stored in this browser only)</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false">
+    <div class="actions">
+      <button type="submit">Save</button>
+      <span id="saved" role="status"></span>
+    </div>
+  </form>
+  <script src="options.js"></script>
+</body>
+</html>
