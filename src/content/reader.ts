@@ -8,7 +8,7 @@ import { READ_WORKERS } from "../shared/config";
 import { describeSheet } from "./claude";
 import { readHeatChapters } from "./youtube/heatmap";
 import { requestStoryboardSpec } from "./youtube/storyboard";
-import { currentVideoId } from "./youtube/video";
+import { currentVideoId, pageShows } from "./youtube/video";
 
 interface Note {
   /** First frame of the grid, used to keep notes in video order. */
@@ -115,7 +115,7 @@ export class VideoReader {
    * go first. The length comes from the storyboard itself, which ads can't change.
    */
   private rankByReplays(): void {
-    if (this.ranked) return;
+    if (this.ranked || !pageShows(this.videoId)) return; // the graph may still be the last video's
     const points = heatPoints(readHeatChapters());
     if (!points.length || !(this.length > 0)) return;
     this.queue = prioritize(byHeat(this.queue, points, this.length), this.focus);

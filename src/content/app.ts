@@ -28,13 +28,19 @@ export class App {
     this.results = new ResultsController(panel, () => this.transcript);
   }
 
-  /** Starts reading the open video, once per video. */
+  /** Follows the open video: starts reading a new one, and stops when leaving a video. Safe to call often. */
   load(): void {
     const id = currentVideoId();
-    if (!id || id === this.loadedId) return;
+    if (id === this.loadedId) return;
     this.loadedId = id;
-    this.panel.clearResults();
     this.reader?.stop();
+    this.reader = null;
+    this.transcript = Promise.resolve([]);
+    this.panel.clearResults();
+    if (!id) {
+      this.panel.setStatus("Moment Finder"); // not on a video; coming back reads it again
+      return;
+    }
     this.transcript = grabTranscript(id).catch(() => []);
     const reader = (this.reader = new VideoReader(id, text => this.panel.setStatus(text)));
     reader.start().catch(error => {

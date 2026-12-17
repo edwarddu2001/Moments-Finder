@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — 2026-12-17
+
+### Fixed
+- After moving to another video, the previous video's transcript could be read and searched. Lines
+  left in YouTube's transcript panel are now ignored until the new video's lines load.
+- A new video sometimes wasn't read automatically. Video changes are now also noticed when YouTube's
+  navigation event is missing or fired elsewhere.
+- A transcript read still running for the old video could close the panel the new video's read had
+  just opened.
+- Coming back to the same video after visiting another page now reads it again.
+
 ## 0.3.0 — 2026-12-16
 
 ### Changed

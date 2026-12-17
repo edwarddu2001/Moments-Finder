@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Moment Finder",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Describe a moment in a YouTube video and jump straight to it.",
   "permissions": ["storage", "unlimitedStorage"],
   "host_permissions": ["https://api.anthropic.com/*", "https://i.ytimg.com/*"],

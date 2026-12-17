@@ -20,9 +20,12 @@ button{background:rgb(255,0,0)!important;font-size:40px!important}
 <ytd-engagement-panel-section-list-renderer target-id="PAmodern_transcript_view" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"><div id="visibility-button"><button aria-label="Close">x</button></div><div id="segs"></div></ytd-engagement-panel-section-list-renderer>
 <script>
 const __p = document.querySelector('ytd-engagement-panel-section-list-renderer');
-const __rows = [[0,'0:00','(upbeat rock music)'],[29,'0:29','she was more like a beauty queen'],[120,'2:00','she said I am the one'],[200,'3:20','Billie Jean is not my lover']];
-document.getElementById('show').onclick = () => setTimeout(() => { __p.setAttribute('visibility','ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
-  document.getElementById('segs').innerHTML = __rows.map(r => '<transcript-segment-view-model><div class="ytwTranscriptSegmentViewModelTimestamp">'+r[1]+'</div><div class="ytwTranscriptSegmentViewModelTimestampA11yLabel">'+r[0]+' seconds</div><span class="ytAttributedStringHost">'+r[2]+'</span></transcript-segment-view-model>').join(''); }, 200);
+const __id = () => new URL(location.href).searchParams.get('v');
+const __rowsFor = id => id === 'abc123' ? [[0,'0:00','(upbeat rock music)'],[29,'0:29','she was more like a beauty queen'],[120,'2:00','she said I am the one'],[200,'3:20','Billie Jean is not my lover']]
+  : [[0,'0:00',id + ' intro'],[29,'0:29',id + ' first line'],[120,'2:00',id + ' middle'],[200,'3:20',id + ' ending']];
+window.__showClicks = 0;
+document.getElementById('show').onclick = () => { window.__showClicks++; const id = __id(); setTimeout(() => { __p.setAttribute('visibility','ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
+  document.getElementById('segs').innerHTML = __rowsFor(id).map(r => '<transcript-segment-view-model><div class="ytwTranscriptSegmentViewModelTimestamp">'+r[1]+'</div><div class="ytwTranscriptSegmentViewModelTimestampA11yLabel">'+r[0]+' seconds</div><span class="ytAttributedStringHost">'+r[2]+'</span></transcript-segment-view-model>').join(''); }, 400); };
 __p.querySelector('#visibility-button button').onclick = () => setTimeout(() => __p.setAttribute('visibility','ENGAGEMENT_PANEL_VISIBILITY_HIDDEN'), 300);
 window.__everVisible = false;
 setInterval(() => { const r = __p.getBoundingClientRect(); if (r.width > 0 && r.height > 0) window.__everVisible = true; }, 10);
@@ -34,7 +37,7 @@ document.getElementById('movie_player').getPlayerResponse = () => ({ videoDetail
 const stub = `(() => {
   const mem = JSON.parse(localStorage.getItem('mem') || '{}');
   const save = () => localStorage.setItem('mem', JSON.stringify(mem));
-  window.__rand = 0.99; Math.random = () => window.__rand; window.__q = []; window.__gated = true; window.__findCalls = 0; window.__findLog = [];
+  window.__rand = 0.99; Math.random = () => window.__rand; window.__q = []; window.__gated = true; window.__findCalls = 0; window.__findLog = []; window.__transcripts = []; window.__sheetCalls = 0;
   const T = [29, 40, 51, 18, 7, 95, 106, 117, 128, 139, 175, 186];   // 12 results, all >10s apart
   const COUNTS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 12];
   const NOTES = [7,18,29,40,51,95,106,117,128,139,175,186,200].map(t => '[' + t + '] note').join('\\n');
@@ -44,13 +47,14 @@ const stub = `(() => {
     get: async k => (typeof k === 'string' ? { [k]: mem[k] } : Array.isArray(k) ? Object.fromEntries(k.map(x => [x, mem[x]])) : mem),
     set: async o => { Object.assign(mem, o); save(); }, remove: async () => {} } },
     runtime: { onMessage: { addListener: f => { window.__onMsg = f; } }, sendMessage: async req => {
-      if (req.kind === 'describe-sheet') { if (window.__gated) await new Promise(r => window.__q.push(r)); return { ok: true, text: NOTES }; }
+      if (req.kind === 'describe-sheet') { window.__sheetCalls++; if (window.__gated) await new Promise(r => window.__q.push(r)); return { ok: true, text: NOTES }; }
       if (req.kind !== 'complete') return { ok: false, error: 'unknown request' };
       if (req.system.startsWith('You get a new description')) {
         const names = req.content.split('\\nNew:')[0].split('\\n').map(l => l.replace(/^\\d+: /, ''));
         const q = req.content.split('\\nNew: ')[1];
         return { ok: true, text: String(names.findIndex(n => n.includes('beauty') && q.includes('beauty'))) };
       }
+      window.__transcripts.push(req.content[0].text);
       const n = COUNTS[Math.min(window.__findCalls++, COUNTS.length - 1)];
       window.__findLog.push(n);
       return { ok: true, text: JSON.stringify(T.slice(0, n).map((s, i) => ({ seconds: s, source: 'said', quote: 'q', score: 90 - i, description: s === 29 ? 'She describes a beauty queen from a movie scene' : 'Result at ' + s }))) };
@@ -226,10 +230,12 @@ ok((await noq())["29"] === 1 && (await fbq())["29"] === false, "undo restores th
 await page.evaluate(() => { window.__rand = 0.99; });
 
 // =============== D. marked rows and the typed time survive live updates ===============
-await page.evaluate(() => { window.__gated = true; window.__findCalls = 0; window.__q.length = 0; history.pushState({}, "", "/watch?v=def456"); dispatchEvent(new Event("yt-navigate-finish")); });
+await page.evaluate(() => { window.__gated = true; window.__findCalls = 0; window.__q.length = 0; history.pushState({}, "", "/watch?v=def456"); document.dispatchEvent(new Event("yt-navigate-finish")); });
 released = 0; await page.waitForTimeout(1500);
 await ask("fresh prompt xyz");
 await rowsAre(4);
+const sentD = await page.evaluate(() => window.__transcripts.at(-1));
+ok(sentD.includes("def456 first line") && !sentD.includes("beauty queen"), "after moving to another video, its own transcript is used, not the previous one's: " + JSON.stringify(sentD.slice(13, 70)));
 await releaseTo(1); await rowsAre(5);
 const settle = async () => { let n = -1, same = 0; while (same < 5) { const c = await page.evaluate(() => window.__findLog.length); same = c === n ? same + 1 : 0; n = c; await page.waitForTimeout(250); } };
 await releaseTo(10); await settle();
@@ -243,8 +249,9 @@ await releaseTo(20); await page.waitForTimeout(500);
 await page.evaluate(() => { window.__gated = false; });
 
 // =============== F. a burst of reading triggers ONE search, not one per mark ===============
-await page.evaluate(() => { window.__gated = true; window.__findCalls = 0; window.__findLog.length = 0; history.pushState({}, "", "/watch?v=ghi789"); dispatchEvent(new Event("yt-navigate-finish")); });
-released = 0; await page.waitForTimeout(1500);
+await page.evaluate(() => { window.__gated = true; window.__findCalls = 0; window.__findLog.length = 0; history.pushState({}, "", "/watch?v=ghi789"); });  // no navigation event at all
+released = 0; await page.waitForTimeout(2500);
+ok((await page.evaluate(() => __mf(".status")?.textContent)).startsWith("Reading video"), "a video change is noticed even when YouTube sends no navigation event");
 await ask("burst prompt");
 await rowsAre(4);
 await releaseTo(1); await rowsAre(5);
@@ -252,6 +259,7 @@ await page.evaluate(() => { window.__gated = false; window.__q.splice(0).forEach
 await noteIs("Updated: whole video read").catch(() => {}); await settle();
 const log = await page.evaluate(() => window.__findLog.join());
 ok(log.split(",").length === 3, "reading jumped 5% -> 100% in one go: one search for the latest mark, not eight (log " + log + ")");
+ok((await page.evaluate(() => window.__transcripts.at(-1))).includes("ghi789 first line"), "the third video also gets its own transcript");
 
 // =============== G. layout: round targets, at the top of the row, isolated from page styles ===============
 const geo = await page.evaluate(() => {
@@ -288,6 +296,14 @@ if (shots) {
   await page.hover(R + " .star"); await page.waitForTimeout(300);
   await page.screenshot({ path: shots + "/round.png", clip: { x: 540, y: 380, width: 360, height: 420 } });
 }
+
+// =============== K. leaving for the home page and coming back to the same video reads it again ===============
+const sheetsBefore = await page.evaluate(() => window.__sheetCalls);
+await page.evaluate(() => history.pushState({}, "", "/")); await page.waitForTimeout(1500);
+await page.evaluate(() => { history.pushState({}, "", "/watch?v=ghi789"); document.dispatchEvent(new Event("yt-navigate-finish")); });
+await until(() => __mf(".status")?.textContent === "Video ready", null, 10000).catch(() => {});
+ok((await page.evaluate(() => window.__sheetCalls)) - sheetsBefore === 20 && (await page.evaluate(() => __mf(".status")?.textContent)) === "Video ready", "coming back to the same video after leaving reads it again (" + ((await page.evaluate(() => window.__sheetCalls)) - sheetsBefore) + " grids)");
+
 
 // =============== E. close / reopen ===============
 const shown = () => page.evaluate(() => __mf(".panel").getBoundingClientRect().width > 0);

@@ -32,7 +32,7 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
 try {
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   const extensionId = new URL(worker.url()).host;
-  ok((await worker.evaluate(() => chrome.runtime.getManifest().version)) === "0.3.0", "the manifest loads and the module service worker starts");
+  ok((await worker.evaluate(() => chrome.runtime.getManifest().version)) === "0.3.1", "the manifest loads and the module service worker starts");
 
   // Stub the network inside the service worker: Claude, and a real JPEG for every thumbnail grid.
   await worker.evaluate(() => {
